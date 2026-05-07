@@ -1,0 +1,29 @@
+{
+  "name": "arcis-example-nestjs",
+  "version": "1.0.0",
+  "description": "Minimal NestJS + Arcis app using the @arcis/node/nestjs adapter (ArcisModule.forRoot + ArcisMiddleware). 20+ attack vectors blocked at the boundary.",
+  "private": true,
+  "scripts": {
+    "start": "ts-node-esm src/main.ts",
+    "build": "tsc",
+    "attack": "node attack.js"
+  },
+  "license": "MIT",
+  "author": "Gagan CM",
+  "dependencies": {
+    "@arcis/node": "^1.5.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
