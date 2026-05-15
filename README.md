@@ -1,5 +1,7 @@
 # arcis-example-nestjs
 
+[![CI](https://github.com/getarcis/arcis-example-nestjs/actions/workflows/ci.yml/badge.svg)](https://github.com/getarcis/arcis-example-nestjs/actions/workflows/ci.yml)
+
 > Minimal NestJS + Arcis app using the `@arcis/node/nestjs` adapter. The full Arcis sanitizer pipeline gated against your controller.
 
 ## What this is
