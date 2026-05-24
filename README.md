@@ -1,17 +1,33 @@
 # arcis-example-nestjs
 
-> Minimal NestJS + Arcis app using the `@arcis/node/nestjs` adapter. 20+ attack vectors blocked at the boundary.
+> Minimal NestJS + Arcis app using the `@arcis/node/nestjs` adapter. The full Arcis sanitizer pipeline gated against your controller.
 
 ## What this is
 
 The smallest possible NestJS demo of Arcis using the [`@arcis/node/nestjs`](https://github.com/Gagancm/arcis/blob/main/packages/arcis-node/src/middleware/nestjs.ts) adapter:
 
-- [`src/app.module.ts`](./src/app.module.ts) — wires `ArcisModule.forRoot({ block: true })` and applies `ArcisMiddleware` to every route.
-- [`src/app.controller.ts`](./src/app.controller.ts) — minimal echo controller; nothing security-related lives here.
-- [`src/main.ts`](./src/main.ts) — standard NestJS bootstrap.
-- [`attack.js`](./attack.js) — fires 8 attack payloads at the running server and reports which ones Arcis blocks.
+- [`src/app.module.ts`](./src/app.module.ts): wires `ArcisModule.forRoot({ block: true })` and applies `ArcisMiddleware` to every route.
+- [`src/app.controller.ts`](./src/app.controller.ts): minimal echo controller; nothing security-related lives here.
+- [`src/main.ts`](./src/main.ts): standard NestJS bootstrap.
+- [`attack.js`](./attack.js): fires 8 attack payloads at the running server and reports which ones Arcis blocks.
 
 The `@nestjs/common` package is a **type-only** import inside `@arcis/node/nestjs`; non-NestJS users of `@arcis/node` pay no runtime cost for this adapter.
+
+## What this adapter does and does not do
+
+| Protection | `ArcisModule.forRoot({ block: true })` | Where to get it |
+|---|---|---|
+| Input sanitization (XSS, SQL, NoSQL, path, command, SSTI, XXE, prompt injection, prototype, LDAP, XPath, header injection) | yes | built in |
+| Rate limiting (per-IP, in-memory; configurable to Redis) | yes | built in |
+| Security headers (CSP, HSTS, X-Frame-Options, etc.) | yes | built in |
+| Bot detection | no (opt-in) | `botDetection()` from `@arcis/node/middleware` |
+| CSRF protection | no (opt-in) | `csrf()` from `@arcis/node/middleware` |
+| CORS | no (opt-in) | NestJS's `enableCors()` in `main.ts`, or `cors()` from `@arcis/node/middleware` |
+| Secure cookies | no (opt-in) | `secureCookies()` from `@arcis/node/middleware` |
+| URL / redirect / file-upload validation | no (opt-in) | `validateUrl`, `validateRedirect`, `validateFile` from `@arcis/node/validation` |
+| Error-leakage scrubbing | no (opt-in) | `errorHandler()` from `@arcis/node/middleware` |
+
+The 8-payload `attack.js` exercises only what `ArcisModule.forRoot({ block: true })` ships out of the box. CSRF / CORS / cookies / bot / validation / error-scrub are deliberate opt-ins because every project enables them on different paths.
 
 ## Run it
 
