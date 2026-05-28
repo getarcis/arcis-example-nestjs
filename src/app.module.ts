@@ -1,27 +1,33 @@
-// NestJS app module wiring Arcis as a global middleware.
+// NestJS app module wiring Arcis as a global guard.
 //
-// ArcisModule.forRoot({ block: true }) returns a DynamicModule that
-// provides the Arcis options + the ArcisMiddleware class. Then we apply
-// the middleware to every route in NestModule.configure().
+// ArcisGuard implements CanActivate and runs in NestJS's correct
+// lifecycle slot (after body-parse, before controller resolution).
+// Class-middleware via MiddlewareConsumer does not reliably short-
+// circuit the controller pipeline when Arcis writes res.status(403);
+// NestJS still calls the controller and the controller's return value
+// overwrites the deny response. The guard returns false the moment
+// res.headersSent flips true, so the written 403 / 429 passes through
+// unmodified. See PR #153 on the Arcis main repo for the CI evidence.
 //
-// Scope of what this middleware gates against your controllers: the
-// full Arcis sanitizer pipeline (XSS, SQL, NoSQL, path, command, SSTI,
-// XXE, prompt injection, prototype, LDAP, XPath, header injection) +
-// rate limiting + security headers. Bot detection, CSRF, CORS,
-// cookies, URL / redirect / file validation, and error scrubbing are
-// deliberate opt-ins. See README for the full "does / does not do"
-// table.
+// Scope of what this guard gates against your controllers: the full
+// Arcis sanitizer pipeline (XSS, SQL, NoSQL, path, command, SSTI, XXE,
+// prompt injection, prototype, LDAP, XPath, header injection) + rate
+// limiting + security headers. Bot detection, CSRF, CORS, cookies, URL
+// / redirect / file validation, and error scrubbing are deliberate
+// opt-ins. See README for the full "does / does not do" table.
 
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { ArcisModule, ArcisMiddleware } from '@arcis/node/nestjs';
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ArcisGuard } from '@arcis/node/nestjs';
 import { AppController } from './app.controller.js';
 
 @Module({
-  imports: [ArcisModule.forRoot({ block: true })],
   controllers: [AppController],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useFactory: () => new ArcisGuard({ block: true }),
+    },
+  ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(ArcisMiddleware).forRoutes('*');
-  }
-}
+export class AppModule {}
