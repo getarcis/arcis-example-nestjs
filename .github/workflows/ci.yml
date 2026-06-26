@@ -1,0 +1,35 @@
+name: CI
+
+# Smoke test on every push + PR. Verifies that:
+#   1. npm install resolves the dependency tree
+#   2. NestJS source compiles via nest build
+#   3. attack.js parses
+#
+# Does NOT yet boot the server + fire the attack script in CI — that
+# lives on the org backlog as a separate item.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["20", "22"]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - name: Build NestJS app
+        run: npm run build
+      - name: Verify attack.js parses
+        run: node --check attack.js
